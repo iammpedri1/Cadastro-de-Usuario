@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f4c81">
+    <title>Cadastro de Usuário Externo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="cabecalho2" aria-label="Identidade do sistema">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-11.5 -10.23174 23 20.46348" width="40" height="40">
+            <circle cx="0" cy="0" r="2.05" fill="#61dafb"/>
+            <g stroke="#61dafb" stroke-width="1" fill="none">
+                <ellipse rx="11" ry="4.2"/>
+                <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
+                <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
+            </g>
+        </svg>
+    </header>
+
+    <main id="conteudo-principal" class="container">
+        <h1>Cadastro de Usuário Externo</h1>
+
+        <form id="formCadastro" novalidate>
+            <input type="hidden" id="userId">
+
+            <section class="form-section" aria-labelledby="dados-cadastrais">
+                <header class="cabecalho">
+                    <h2 id="dados-cadastrais">Dados cadastrais</h2>
+                </header>
+
+                <div class="formulario formulario--full">
+                    <label for="nome">Nome do representante</label>
+                    <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Digite seu nome" required>
+                </div>
+
+                <div class="display">
+                    <div class="formulario">
+                        <label for="cpf">CPF</label>
+                        <input type="text" id="cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>
+                    </div>
+                    <div class="formulario">
+                        <label for="rg">RG</label>
+                        <input type="text" id="rg" name="rg" inputmode="numeric" autocomplete="off" placeholder="00.000.000-0" maxlength="12" required>
+                    </div>
+                    <div class="formulario">
+                        <label for="orgaoExpedidor">Órgão expedidor</label>
+                        <input type="text" id="orgaoExpedidor" name="orgaoExpedidor" autocomplete="off" placeholder="Ex.: SP/MG" required>
+                    </div>
+                </div>
+
+                <div class="display">
+                    <div class="formulario">
+                        <label for="telefoneFixo">Telefone fixo</label>
+                        <input type="tel" id="telefoneFixo" name="telefoneFixo" inputmode="tel" autocomplete="tel" placeholder="(00) 0000-0000" maxlength="14" required>
+                    </div>
+                    <div class="formulario">
+                        <label for="celular">Telefone celular</label>
+                        <input type="tel" id="celular" name="celular" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15" required>
+                    </div>
+                </div>
+
+                <div class="formulario formulario--full">
+                    <label for="endereco">Endereço residencial</label>
+                    <input type="text" id="endereco" name="endereco" autocomplete="street-address" required>
+                </div>
+
+                <div class="display">
+                    <div class="formulario">
+                        <label for="complemento">Complemento</label>
+                        <input type="text" id="complemento" name="complemento" autocomplete="address-line2">
+                    </div>
+                    <div class="formulario">
+                        <label for="bairro">Bairro</label>
+                        <input type="text" id="bairro" name="bairro" autocomplete="address-line2" required>
+                    </div>
+                </div>
+
+                <div class="display">
+                    <div class="formulario">
+                        <label for="estado">Estado</label>
+                        <select id="estado" name="estado" autocomplete="address-level1" required>
+                            <option value="">Selecione</option>
+                            <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+                            <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+                            <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+                            <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+                            <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+                            <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+                            <option>SP</option><option>SE</option><option>TO</option>
+                        </select>
+                    </div>
+                    <div class="formulario">
+                        <label for="cidade">Cidade</label>
+                        <input type="text" id="cidade" name="cidade" autocomplete="address-level2" required>
+                    </div>
+                    <div class="formulario">
+                        <label for="cep">CEP</label>
+                        <input type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="dados-autenticacao">
+                <header class="cabecalho">
+                    <h2 id="dados-autenticacao">Dados de autenticação</h2>
+                </header>
+                <div class="formulario formulario--full">
+                    <label for="e-mail">E-mail</label>
+                    <input type="email" id="e-mail" name="email" autocomplete="email" spellcheck="false" placeholder="email@exemplo.com" required>
+                </div>
+                <div class="display">
+                    <div class="formulario">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" name="senha" autocomplete="new-password" required>
+                    </div>
+                    <div class="formulario">
+                        <label for="confirmaSenha">Confirme a senha</label>
+                        <input type="password" id="confirmaSenha" name="confirmaSenha" autocomplete="new-password" required>
+                    </div>
+                </div>
+            </section>
+
+            <div class="captcha">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-bKEVZGrHNaOFno0UFKyBrMOX47oHFJMLS8lHp4p0Dg&amp;s=10" alt="Código de verificação" width="150" height="64">
+                <label for="captchaInput">Código da imagem</label>
+                <input type="text" id="captchaInput" name="captcha" autocomplete="off" required>
+                <span>Digite o código exibido.</span>
+            </div>
+
+            <div class="botoes">
+                <button type="submit" id="btnSubmit">Enviar</button>
+                <button type="button" id="btnLimpar" class="button-secondary">Limpar formulário</button>
+            </div>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="panel" aria-labelledby="list-title">
+            <div class="list-heading">
+                <h2 id="list-title">Usuários cadastrados</h2>
+                <span id="record-count">0 registros</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Nome</th><th>CPF</th><th>RG</th><th>E-mail</th><th>Ações</th></tr></thead>
+                    <tbody id="user-list"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
