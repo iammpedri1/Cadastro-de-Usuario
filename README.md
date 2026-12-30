@@ -1,10 +1,8 @@
 # Cadastro de Usuário
 
-[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-
 Formulário para cadastrar usuários e ver os registros em uma tabela, direto no navegador.
 
-Status: projeto de estudo, uso local. Os registros ficam só no navegador.
+[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## Demonstração
 
@@ -35,11 +33,7 @@ Depois, abra o arquivo `Site Formulário/form.html` no navegador.
 
 ## Uso
 
-Preencha o formulário (por exemplo, Maria Exemplo, maria@exemplo.com) e clique em Enviar. O registro aparece na tabela "Usuários cadastrados" e continua lá ao recarregar a página.
-
-## Contribuição
-
-Sugestões e correções são bem-vindas: abra uma issue ou envie um pull request.
+Exemplo: um cadastro de Maria Exemplo (maria@exemplo.com) aparece na tabela "Usuários cadastrados" e continua lá ao recarregar a página.
 
 ## Licença
 
