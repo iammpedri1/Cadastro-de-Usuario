@@ -123,10 +123,13 @@
             </section>
 
             <div class="captcha">
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-bKEVZGrHNaOFno0UFKyBrMOX47oHFJMLS8lHp4p0Dg&amp;s=10" alt="Código de verificação" width="150" height="64">
-                <label for="captchaInput">Código da imagem</label>
-                <input type="text" id="captchaInput" name="captcha" autocomplete="off" required>
-                <span>Digite o código exibido.</span>
+                <span id="codigoVerificacao" class="codigo-verificacao"></span>
+                <div class="formulario">
+                    <label for="captchaInput">Código de verificação</label>
+                    <input type="text" id="captchaInput" name="captcha" autocomplete="off" required>
+                </div>
+                <button type="button" id="btnNovoCodigo" class="button-secondary">Gerar outro código</button>
+                <span>Digite o código exibido ao lado.</span>
             </div>
 
             <div class="botoes">

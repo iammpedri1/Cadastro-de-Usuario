@@ -1,12 +1,15 @@
 const CHAVE_STORAGE = 'formulario_crud';
 let formLista = [];
+let codigoAtual = '';
 
 document.addEventListener('DOMContentLoaded', () => {
     carregarDados();
     atualizarTabela();
+    gerarCodigo();
 
     document.getElementById('formCadastro').addEventListener('submit', salvarCadastro);
     document.getElementById('btnLimpar').addEventListener('click', limparFormulario);
+    document.getElementById('btnNovoCodigo').addEventListener('click', gerarCodigo);
     document.getElementById('user-list').addEventListener('click', tratarAcaoTabela);
 
     document.getElementById('cpf').addEventListener('input', event => formatarCPF(event.target));
@@ -80,6 +83,14 @@ function salvarCadastro(event) {
         return;
     }
 
+    if (!document.getElementById('userId').value && document.getElementById('captchaInput').value.trim().toUpperCase() !== codigoAtual) {
+        status.textContent = 'Código de verificação incorreto. Confira o código e tente novamente.';
+        status.classList.add('error');
+        gerarCodigo();
+        document.getElementById('captchaInput').focus();
+        return;
+    }
+
     const usuario = Object.fromEntries(['nome', 'cpf', 'rg', 'orgaoExpedidor', 'telefoneFixo', 'celular', 'endereco', 'complemento', 'bairro', 'estado', 'cidade', 'cep', 'email'].map(campo => [campo, document.getElementById(campo).value.trim()]));
     usuario.id = document.getElementById('userId').value || Date.now().toString();
     const duplicado = formLista.some(item => item.id !== usuario.id && (item.cpf === usuario.cpf || String(item.email ?? '').toLowerCase() === usuario.email.toLowerCase()));
@@ -122,6 +133,14 @@ function limparFormulario(mostrarMensagem = true) {
     definirModoEdicao(false);
     document.getElementById('btnSubmit').textContent = 'Enviar';
     if (mostrarMensagem) document.getElementById('form-status').textContent = 'Formulário limpo.';
+    gerarCodigo();
+}
+
+function gerarCodigo() {
+    const caracteres = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    codigoAtual = Array.from({ length: 5 }, () => caracteres[Math.floor(Math.random() * caracteres.length)]).join('');
+    document.getElementById('codigoVerificacao').textContent = codigoAtual;
+    document.getElementById('captchaInput').value = '';
 }
 
 function definirModoEdicao(estaEditando) {
