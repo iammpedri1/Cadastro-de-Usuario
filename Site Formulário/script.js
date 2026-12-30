@@ -89,6 +89,7 @@ function editarUsuario(id) {
         const elemento = document.getElementById(campo === 'email' ? 'e-mail' : campo);
         if (elemento) elemento.value = valor;
     });
+    document.getElementById('userId').value = usuario.id;
     definirModoEdicao(true);
     document.getElementById('btnSubmit').textContent = 'Atualizar';
     document.getElementById('nome').focus();

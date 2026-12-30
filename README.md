@@ -14,6 +14,7 @@ Formulário para cadastrar usuários e ver os registros em uma tabela, direto no
 - Formatar CPF, RG, telefones e CEP enquanto digita.
 - Conferir se as senhas coincidem antes de salvar.
 - Listar os usuários cadastrados em tabela, com contador de registros.
+- Editar um registro já cadastrado, atualizando os dados na tabela.
 - Excluir registro com confirmação.
 - Guardar os registros no armazenamento local do navegador, sem servidor nem banco de dados.
 
