@@ -1,8 +1,8 @@
 # Cadastro de Usuário
 
-Formulário para cadastrar usuários e ver os registros em uma tabela, direto no navegador.
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+Formulário para cadastrar usuários e ver os registros em uma tabela, direto no navegador.
 
 ## Demonstração
 
@@ -10,18 +10,11 @@ Formulário para cadastrar usuários e ver os registros em uma tabela, direto no
 
 ## Funcionalidades
 
-- Cadastrar usuário com dados cadastrais, endereço e e-mail.
+- Cadastrar usuário com dados cadastrais, endereço e e-mail, sem repetir CPF ou e-mail.
 - Formatar CPF, RG, telefones e CEP enquanto digita.
-- Conferir se as senhas coincidem antes de salvar.
-- Listar os usuários cadastrados em tabela, com contador de registros.
-- Editar um registro já cadastrado, atualizando os dados na tabela.
-- Excluir registro com confirmação.
+- Conferir se as senhas coincidem e o código de verificação gerado na página.
+- Buscar, editar e excluir registros na tabela de usuários cadastrados.
 - Guardar os registros no armazenamento local do navegador, sem servidor nem banco de dados.
-
-## Pré-requisitos
-
-- Git, para clonar o repositório.
-- Um navegador atual. É um site estático: não precisa instalar nada nem subir servidor.
 
 ## Como executar
 
