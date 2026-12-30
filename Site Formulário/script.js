@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btnLimpar').addEventListener('click', limparFormulario);
     document.getElementById('btnNovoCodigo').addEventListener('click', gerarCodigo);
     document.getElementById('user-list').addEventListener('click', tratarAcaoTabela);
+    document.getElementById('busca').addEventListener('input', atualizarTabela);
 
     document.getElementById('cpf').addEventListener('input', event => formatarCPF(event.target));
     document.getElementById('rg').addEventListener('input', event => formatarRG(event.target));
@@ -33,17 +34,21 @@ function salvarStorage() { localStorage.setItem(CHAVE_STORAGE, JSON.stringify(fo
 function atualizarTabela() {
     const tbody = document.getElementById('user-list');
     const contador = document.getElementById('record-count');
-    contador.textContent = `${formLista.length} ${formLista.length === 1 ? 'registro' : 'registros'}`;
+    const termo = document.getElementById('busca').value.trim().toLowerCase();
+    const visiveis = formLista.filter(usuario => !termo || [usuario.nome, usuario.cpf, usuario.email].some(valor => String(valor ?? '').toLowerCase().includes(termo)));
+    contador.textContent = termo
+        ? `${visiveis.length} de ${formLista.length} registros`
+        : `${formLista.length} ${formLista.length === 1 ? 'registro' : 'registros'}`;
     tbody.replaceChildren();
 
-    if (!formLista.length) {
+    if (!visiveis.length) {
         const linha = document.createElement('tr');
-        linha.innerHTML = '<td colspan="5" class="empty-msg">Nenhum registro encontrado.</td>';
+        linha.innerHTML = `<td colspan="5" class="empty-msg">${termo ? 'Nenhum usuário encontrado para essa busca.' : 'Nenhum registro encontrado.'}</td>`;
         tbody.appendChild(linha);
         return;
     }
 
-    formLista.forEach(usuario => {
+    visiveis.forEach(usuario => {
         const linha = document.createElement('tr');
         linha.innerHTML = `<td>${escaparHTML(usuario.nome)}</td><td>${escaparHTML(usuario.cpf)}</td><td>${escaparHTML(usuario.rg)}</td><td>${escaparHTML(usuario.email)}</td><td><button type="button" class="btn-edit" data-action="edit" data-id="${escaparHTML(usuario.id)}">Editar</button><button type="button" class="btn-delete" data-action="delete" data-id="${escaparHTML(usuario.id)}">Excluir</button></td>`;
         tbody.appendChild(linha);
