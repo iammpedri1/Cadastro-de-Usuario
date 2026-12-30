@@ -1,5 +1,5 @@
 const CHAVE_STORAGE = 'formulario_crud';
-let formLista = [];
+let usuarios = [];
 let codigoAtual = '';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -23,22 +23,31 @@ document.addEventListener('DOMContentLoaded', () => {
 function carregarDados() {
     try {
         const dados = JSON.parse(localStorage.getItem(CHAVE_STORAGE) || '[]');
-        formLista = Array.isArray(dados) ? dados : [];
+        usuarios = Array.isArray(dados)
+            ? dados.filter(item => item && typeof item === 'object' && item.id).map(item => ({ ...item, id: String(item.id) }))
+            : [];
     } catch {
-        formLista = [];
+        usuarios = [];
     }
 }
 
-function salvarStorage() { localStorage.setItem(CHAVE_STORAGE, JSON.stringify(formLista)); }
+function salvarStorage() {
+    try {
+        localStorage.setItem(CHAVE_STORAGE, JSON.stringify(usuarios));
+        return true;
+    } catch {
+        return false;
+    }
+}
 
 function atualizarTabela() {
     const tbody = document.getElementById('user-list');
     const contador = document.getElementById('record-count');
     const termo = document.getElementById('busca').value.trim().toLowerCase();
-    const visiveis = formLista.filter(usuario => !termo || [usuario.nome, usuario.cpf, usuario.email].some(valor => String(valor ?? '').toLowerCase().includes(termo)));
+    const visiveis = usuarios.filter(usuario => !termo || [usuario.nome, usuario.cpf, usuario.email].some(valor => String(valor ?? '').toLowerCase().includes(termo)));
     contador.textContent = termo
-        ? `${visiveis.length} de ${formLista.length} registros`
-        : `${formLista.length} ${formLista.length === 1 ? 'registro' : 'registros'}`;
+        ? `${visiveis.length} de ${usuarios.length} registros`
+        : `${usuarios.length} ${usuarios.length === 1 ? 'registro' : 'registros'}`;
     tbody.replaceChildren();
 
     if (!visiveis.length) {
@@ -58,7 +67,8 @@ function atualizarTabela() {
 function tratarAcaoTabela(event) {
     const botao = event.target.closest('button[data-action]');
     if (!botao) return;
-    botao.dataset.action === 'edit' ? editarUsuario(botao.dataset.id) : excluirUsuario(botao.dataset.id);
+    if (botao.dataset.action === 'edit') editarUsuario(botao.dataset.id);
+    else excluirUsuario(botao.dataset.id);
 }
 
 function formatarCPF(campo) { campo.value = campo.value.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); }
@@ -71,6 +81,7 @@ function salvarCadastro(event) {
     const form = event.currentTarget;
     const status = document.getElementById('form-status');
     status.className = 'form-status';
+    status.textContent = '';
 
     if (!form.checkValidity()) { form.reportValidity(); return; }
     const incompleto = [['cpf', 14], ['rg', 12], ['telefoneFixo', 14], ['celular', 15], ['cep', 9]]
@@ -97,39 +108,63 @@ function salvarCadastro(event) {
     }
 
     const usuario = Object.fromEntries(['nome', 'cpf', 'rg', 'orgaoExpedidor', 'telefoneFixo', 'celular', 'endereco', 'complemento', 'bairro', 'estado', 'cidade', 'cep', 'email'].map(campo => [campo, document.getElementById(campo).value.trim()]));
-    usuario.id = document.getElementById('userId').value || Date.now().toString();
-    const duplicado = formLista.some(item => item.id !== usuario.id && (item.cpf === usuario.cpf || String(item.email ?? '').toLowerCase() === usuario.email.toLowerCase()));
+    usuario.id = document.getElementById('userId').value || Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const duplicado = usuarios.some(item => item.id !== usuario.id && (item.cpf === usuario.cpf || String(item.email ?? '').toLowerCase() === usuario.email.toLowerCase()));
     if (duplicado) {
         status.textContent = 'Já existe um cadastro com esse CPF ou e-mail.';
         status.classList.add('error');
         return;
     }
-    const indice = formLista.findIndex(item => item.id === usuario.id);
-    indice >= 0 ? formLista.splice(indice, 1, usuario) : formLista.push(usuario);
-    salvarStorage();
+    const indice = usuarios.findIndex(item => item.id === usuario.id);
+    const anterior = indice >= 0 ? usuarios[indice] : null;
+    if (indice >= 0) usuarios.splice(indice, 1, usuario);
+    else usuarios.push(usuario);
+    if (!salvarStorage()) {
+        if (anterior) usuarios[indice] = anterior;
+        else usuarios.pop();
+        status.textContent = 'Não foi possível salvar no navegador. Tente novamente.';
+        status.classList.add('error');
+        return;
+    }
+    document.getElementById('busca').value = '';
     atualizarTabela();
     status.textContent = indice >= 0 ? 'Cadastro atualizado com sucesso.' : 'Cadastro salvo com sucesso.';
     limparFormulario(false);
 }
 
 function editarUsuario(id) {
-    const usuario = formLista.find(item => item.id === id);
+    const usuario = usuarios.find(item => item.id === id);
     if (!usuario) return;
     Object.entries(usuario).forEach(([campo, valor]) => {
         const elemento = document.getElementById(campo);
         if (elemento) elemento.value = valor;
     });
     document.getElementById('userId').value = usuario.id;
+    ['senha', 'confirmaSenha', 'captchaInput'].forEach(id => document.getElementById(id).value = '');
+    const status = document.getElementById('form-status');
+    status.className = 'form-status';
+    status.textContent = '';
     definirModoEdicao(true);
     document.getElementById('btnSubmit').textContent = 'Atualizar';
     document.getElementById('nome').focus();
 }
 
 function excluirUsuario(id) {
+    if (!usuarios.some(usuario => usuario.id === id)) return;
     if (!window.confirm('Deseja realmente excluir este usuário?')) return;
-    formLista = formLista.filter(usuario => usuario.id !== id);
-    salvarStorage();
+    const anteriores = usuarios;
+    usuarios = usuarios.filter(usuario => usuario.id !== id);
+    const status = document.getElementById('form-status');
+    status.className = 'form-status';
+    if (!salvarStorage()) {
+        usuarios = anteriores;
+        status.textContent = 'Não foi possível excluir no navegador. Tente novamente.';
+        status.classList.add('error');
+        return;
+    }
+    if (document.getElementById('userId').value === id) limparFormulario(false);
     atualizarTabela();
+    status.textContent = 'Cadastro excluído.';
 }
 
 function limparFormulario(mostrarMensagem = true) {
@@ -137,7 +172,9 @@ function limparFormulario(mostrarMensagem = true) {
     document.getElementById('userId').value = '';
     definirModoEdicao(false);
     document.getElementById('btnSubmit').textContent = 'Enviar';
-    if (mostrarMensagem) document.getElementById('form-status').textContent = 'Formulário limpo.';
+    const status = document.getElementById('form-status');
+    status.className = 'form-status';
+    if (mostrarMensagem) status.textContent = 'Formulário limpo.';
     gerarCodigo();
 }
 
@@ -149,9 +186,13 @@ function gerarCodigo() {
 }
 
 function definirModoEdicao(estaEditando) {
-    ['senha', 'confirmaSenha', 'captchaInput'].forEach(id => {
-        document.getElementById(id).required = !estaEditando;
+    // A senha não é guardada, então não dá para alterá-la na edição.
+    ['senha', 'confirmaSenha'].forEach(id => {
+        const campo = document.getElementById(id);
+        campo.disabled = estaEditando;
+        campo.required = !estaEditando;
     });
+    document.getElementById('captchaInput').required = !estaEditando;
 }
 
 function escaparHTML(valor) { return String(valor ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
