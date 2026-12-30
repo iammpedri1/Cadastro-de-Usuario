@@ -11,8 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('cpf').addEventListener('input', event => formatarCPF(event.target));
     document.getElementById('rg').addEventListener('input', event => formatarRG(event.target));
-    document.getElementById('telefoneFixo').addEventListener('input', event => formatarTelefone(event.target));
-    document.getElementById('celular').addEventListener('input', event => formatarTelefone(event.target));
+    document.getElementById('telefoneFixo').addEventListener('input', event => formatarTelefone(event.target, 10));
+    document.getElementById('celular').addEventListener('input', event => formatarTelefone(event.target, 11));
     document.getElementById('cep').addEventListener('input', event => formatarCEP(event.target));
 });
 
@@ -54,8 +54,8 @@ function tratarAcaoTabela(event) {
 }
 
 function formatarCPF(campo) { campo.value = campo.value.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); }
-function formatarRG(campo) { campo.value = campo.value.replace(/\D/g, '').slice(0, 10).replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); }
-function formatarTelefone(campo) { const valor = campo.value.replace(/\D/g, '').slice(0, 11); campo.value = valor.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4,5})(\d{4})$/, '$1-$2'); }
+function formatarRG(campo) { campo.value = campo.value.replace(/\D/g, '').slice(0, 9).replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); }
+function formatarTelefone(campo, maximoDigitos) { const valor = campo.value.replace(/\D/g, '').slice(0, maximoDigitos); campo.value = valor.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4,5})(\d{4})$/, '$1-$2'); }
 function formatarCEP(campo) { campo.value = campo.value.replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2'); }
 
 function salvarCadastro(event) {
@@ -65,6 +65,14 @@ function salvarCadastro(event) {
     status.className = 'form-status';
 
     if (!form.checkValidity()) { form.reportValidity(); return; }
+    const incompleto = [['cpf', 14], ['rg', 12], ['telefoneFixo', 14], ['celular', 15], ['cep', 9]]
+        .find(([campo, tamanho]) => document.getElementById(campo).value.length < tamanho);
+    if (incompleto) {
+        status.textContent = 'Confira CPF, RG, telefones e CEP: algum campo está incompleto.';
+        status.classList.add('error');
+        document.getElementById(incompleto[0]).focus();
+        return;
+    }
     if (document.getElementById('senha').value !== document.getElementById('confirmaSenha').value) {
         status.textContent = 'As senhas não coincidem. Confira os campos e tente novamente.';
         status.classList.add('error');
@@ -72,8 +80,14 @@ function salvarCadastro(event) {
         return;
     }
 
-    const usuario = Object.fromEntries(['nome', 'cpf', 'rg', 'orgaoExpedidor', 'telefoneFixo', 'celular', 'endereco', 'complemento', 'bairro', 'estado', 'cidade', 'cep', 'email'].map(campo => [campo, document.getElementById(campo === 'email' ? 'e-mail' : campo).value.trim()]));
+    const usuario = Object.fromEntries(['nome', 'cpf', 'rg', 'orgaoExpedidor', 'telefoneFixo', 'celular', 'endereco', 'complemento', 'bairro', 'estado', 'cidade', 'cep', 'email'].map(campo => [campo, document.getElementById(campo).value.trim()]));
     usuario.id = document.getElementById('userId').value || Date.now().toString();
+    const duplicado = formLista.some(item => item.id !== usuario.id && (item.cpf === usuario.cpf || String(item.email ?? '').toLowerCase() === usuario.email.toLowerCase()));
+    if (duplicado) {
+        status.textContent = 'Já existe um cadastro com esse CPF ou e-mail.';
+        status.classList.add('error');
+        return;
+    }
     const indice = formLista.findIndex(item => item.id === usuario.id);
     indice >= 0 ? formLista.splice(indice, 1, usuario) : formLista.push(usuario);
     salvarStorage();
@@ -86,7 +100,7 @@ function editarUsuario(id) {
     const usuario = formLista.find(item => item.id === id);
     if (!usuario) return;
     Object.entries(usuario).forEach(([campo, valor]) => {
-        const elemento = document.getElementById(campo === 'email' ? 'e-mail' : campo);
+        const elemento = document.getElementById(campo);
         if (elemento) elemento.value = valor;
     });
     document.getElementById('userId').value = usuario.id;
