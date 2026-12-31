@@ -11,7 +11,7 @@ Formulário para cadastrar usuários e ver os registros em uma tabela, direto no
 ## Funcionalidades
 
 - Cadastrar usuário com dados cadastrais, endereço e e-mail, sem repetir CPF ou e-mail.
-- Formatar CPF, RG, telefones e CEP enquanto digita.
+- CPF, RG, telefones e CEP formatados automaticamente.
 - Conferir se as senhas coincidem e o código de verificação gerado na página.
 - Buscar, editar e excluir registros na tabela de usuários cadastrados.
 - Guardar os registros no armazenamento local do navegador, sem servidor nem banco de dados.
@@ -27,7 +27,7 @@ Depois, abra o arquivo `Site Formulário/form.html` no navegador.
 
 ## Uso
 
-Exemplo: um cadastro de Maria Exemplo (maria@exemplo.com) aparece na tabela "Usuários cadastrados" e continua lá ao recarregar a página.
+Maria Silva, maria.silva@exemplo.com, de Belo Horizonte (MG): o registro aparece em "Usuários cadastrados" e continua lá ao recarregar a página.
 
 ## Licença
 
